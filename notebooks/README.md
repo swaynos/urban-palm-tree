@@ -13,20 +13,6 @@ These notebooks are experimental or historical assets, not an implemented Greenl
 | [05_realtime_inference_gating.ipynb](05_realtime_inference_gating.ipynb) | Deferred gating experiment, not the independent mode supervisor or safe arbiter. |
 | [06_derived_tactical_features.ipynb](06_derived_tactical_features.ipynb) | Deferred derived tactical-state experiment; camera/pitch calibration remains unverified. |
 
-The old notebook designs are not prerequisites for the first gameplay experiment. Inspect executable code and data dependencies before reusing any result. Existing storage restrictions are in [SPEC.md](../SPEC.md); no new storage decision is made here. Several notebooks write relative `artifacts/` paths (including 01, 02 and legacy teacher notebooks); those executable cells are historical and must be adapted to the applicable artifact policy before execution. Do not treat them as compliant run instructions as written.
+These notebook designs are not prerequisites for the first gameplay experiment. Inspect executable code and data dependencies before reusing any result. Existing storage restrictions are in [SPEC.md](../SPEC.md); no new storage decision is made here. Notebooks 01 and 02 write relative `artifacts/` paths; those executable cells are historical and must be adapted to the applicable artifact policy before execution. Do not treat them as compliant run instructions as written.
 
-## Legacy notebooks
-
-Everything in `old/` is historical/experimental, not current deployment guidance. Each notebook's own instructions apply to its original environment and can be stale. Model outputs and accuracy must be independently verified before reuse.
-
-| Notebook(s) | Potential research use |
-|---|---|
-| `02_train_minimap_crop_teacher`, `03_train_minimap_objects_teacher` | Minimap teacher configuration scaffolds; training remains to be connected. |
-| `04_train_pitch_keypoints_teacher`, `05_train_fc26_hud_objects_teacher` | Pitch/HUD research-topic scaffolds that set or print configuration, not implemented training or field calibration. |
-| `06_infer_screenshots`, `07_validate_predictions`, `08_build_combined_recordset` | Research-topic scaffolds that set or print configuration, not implemented inference, quality checking or collation. |
-| `caption-images-with-chatgpt`, `colab`, `create-data-entry-workbook-from-images` | Prior captioning, hosted service and review tooling; check credentials, costs and data use before reuse. |
-| `crop-screenshots`, `screenshot-to-jpg` | Prior preprocessing utilities; preserve originals and invert transforms. The latter's claimed 80% storage saving is unmeasured, its paths are relative to the notebook working directory (not necessarily the repo root), and its outputs require policy-compliant redirection. |
-| `rush-detection-model-infer-to-label-studio`, `rush-detection-model-inference-analysis`, `rush-detection-model`, `rush-detection-service`, `rush-model-training-colab` | Rush detector training, evaluation, labeling and serving history; verify classes and domain transfer. |
-| `squad-battles-selection-detection-model` | Historical UI detection research; current menu routes require observed state and verified actions. |
-
-References to `old/` names above omit `.ipynb`. See each notebook for its original assumptions; outputs are historical evidence, not current qualification.
+The former `notebooks/old/` experiments were removed from the working tree and remain available in Git history. Their results are historical evidence, not current qualification.
