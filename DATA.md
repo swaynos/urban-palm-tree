@@ -1,4 +1,49 @@
-# Public Dataset Summary for the EA FC26 Tactical Vision Project
+# Data, annotation and learning strategy
+
+This is the planned data strategy; the new synchronized-demonstration and gameplay-policy pipeline has not been verified. Earlier proxy training and a later audit were reported, with limitations described in [MODEL_BUILD_SUMMARY_2026-05-01.md](MODEL_BUILD_SUMMARY_2026-05-01.md). [PROJECT.md](PROJECT.md) describes the architecture; [SPEC.md](SPEC.md) specifies the steps and checks. Historic public dataset rankings below remain an inventory, not the present training order.
+
+## Record demonstrations first
+
+Record the Greenlight stream the human actually watches together with independently timestamped full controller states and edges, including both analog sticks, triggers, simultaneous buttons, holds and releases. Preserve source video, frame dimensions/IDs/times, session/match IDs, capture/display and input clock metadata, game settings, software/mapping versions, mode intervals, interruptions, dropped frames and whether commands came from a human or a model. Use replayable video and structured events; don't retain only minimap crops. Reconstruct every input state and flag gaps.
+
+Measure clock offset, drift, display correspondence and uncertainty. Align each decision to observations already available and the human controller state at that time. Correct verified clock offsets only; preserve reaction intervals. Mask ambiguous pairs rather than shifting inputs to improve fit. Recording on the NVIDIA laptop and simulated replay on the Mac are planned, not verified.
+
+Gather distinct human-played sessions with loose-ball recovery, carries, passes, player switching, defensive play, possession loss, shots, half-time and mistakes. Keep collecting throughout the project. Track per-skill coverage: total footage duration alone does not establish adequate rare-action examples.
+
+## Source audit and splits
+
+Audit existing Rush/FC-Project labels and checkpoints before relabeling; record class mappings, formats, model provenance, source domain, availability, duplicates and quality. [SPEC.md](SPEC.md) retains the source list, read-only conditions and existing artifact policy. Do not move, delete or write source data. Public datasets below are supplemental candidates whose licenses, quality, provenance and transfer to EA FC must be checked. The [2026 model report](MODEL_BUILD_SUMMARY_2026-05-01.md) records proxy runs and a locally reported June SAM 3 audit on different hardware, not qualified gameplay; inspect available prior evidence before repeating the audit.
+
+Split by match and recording session **before** producing frame windows, detector predictions, normalization or training examples. Keep exact/near duplicates together and uncertain provenance quarantined. Freeze an independently audited final holdout, including class-negative frames; use development samples for iteration. Never reuse acceptance examples for training without declaring a new protocol.
+
+## Object and relationship schema
+
+Start with player, referee, ball, goal and identifying caret. Represent team, goalkeeper, controlled-player role, proposed track and caret-to-player association separately. Unknown, occluded, missing localization, no proposal and verified absence are distinct. Do not infer control from team or distance, or possession solely from proximity. Define independently observable possession and pass outcomes. Detect unexpected objects, disagreements, missing proposals and broken tracks for review.
+
+## Automated annotation
+
+Compare existing labels and detectors, SAM 3 segmentation, a heavy vision model identifying numbered segment overlays on the original full-frame keyframes, JEV on intermediate frames, temporal propagation and per-class specialists. JEV identity/capabilities, SAM 3 access, cost, hardware fit and latency are unverified. Adopt each route only after a bounded measured experiment and approved paid budget; no automatic costly retries. SAM 3 is not a prerequisite if another route is sufficient.
+
+Review raw frames independently for missed proposals, temporal discontinuities and surprising objects; inspect both disagreements and a sparse independent sample of apparent successes. Model self-review is not ground truth. Maintain small independently human-audited benchmarks without a large new manual tagging campaign. Track class-negative cases, denominators, confidence, provenance, review time and per-class recall/false alarms. If a class is incompletely labeled, don't export its unlabeled instances as ordinary YOLO negatives.
+
+Reverse every crop, resize and padding transform before exporting full-frame boxes; normalize against original dimensions, clip bounds and test conversion round trips. Retain model/prompt versions, original dimensions, source frame, transforms, uncertainty and review status. Freeze release criteria before qualification and withhold failed classes rather than silently tuning on the holdout. Adding a class requires a documented schema, labeling route, audit and export procedure.
+
+## Learning and corrective data
+
+Train the first policy on rolling observations produced by deployment-quality detectors, using out-of-fold predictions when needed, with confidence, age and missingness. Compare compact temporal policies to neutral, previous-state and player-relative geometry baselines, measuring action edges, release timing and closed-loop football outcomes as well as aggregate loss.
+
+Behavioral cloning can drift into states absent from successful human footage. Capture targeted human recovery demonstrations after overshoot, player switches, failed passes, lost possession, wrong attacking direction or other observed errors; record the model proposal, outcome and human correction. Do not label the model's own action as correct by default. Keep corrective examples out of the sealed evaluation sessions.
+
+The direct visual policy reuses original synchronized footage and causal frame histories. Object labels and fallible teacher outputs may supervise training but are not required gameplay inputs at deployment. Minimap and pitch calibration are optional where measured task value warrants them, not dependencies of early tests. Consult the project NotebookLM before significant model/data decisions as described in [AGENTS.md](AGENTS.md); if the tool is unavailable, report the limitation and defer affected decisions while continuing independent work. Do not fabricate advice.
+
+## Historical public dataset inventory
+
+<details>
+<summary>Earlier tactical-vision ranking and training order (superseded; dataset links retained)</summary>
+
+The historical ranking and mandatory minimap-first language below describe an earlier proposal only. Use the strategy above and SPEC's current sequence.
+
+# Public Dataset Summary for the EA FC26 Tactical Vision Project (historical)
 
 ## Dataset Priority
 
@@ -267,3 +312,5 @@ Like the other player dataset, this is auxiliary. It should not drive the core p
 7. **QuantigoAI Soccer Dataset**
 8. **Football Players Detection Dataset**
 9. **Football Players Dataset**
+
+</details>

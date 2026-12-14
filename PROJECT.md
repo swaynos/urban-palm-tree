@@ -1,4 +1,63 @@
-# EA FC26 Computer Vision and Controller-Learning Project Plan
+# EA FC gameplay research: project and roadmap
+
+> **Current direction — planned, not yet demonstrated.** This section supersedes the historical tactical-vision proposal retained below. [README.md](README.md) introduces the repo; [SPEC.md](SPEC.md) defines all iterations and contracts; [DATA.md](DATA.md) covers data and research.
+
+## Purpose and evolution
+
+The original goal was autonomous football gameplay, not simply staying active. A smaller keep-alive experiment explored control but cannot establish football competence. The existing Python prototype captures a macOS application, runs inference and issues PlayStation-oriented keyboard actions; it does not yet operate the planned Xbox/Greenlight workflow. Earlier work explored tactical vision, minimaps and proxy detectors; the dated [model report](MODEL_BUILD_SUMMARY_2026-05-01.md) records results, a locally reported June audit on other hardware, and limitations. These remain resources, not prerequisites for a complete pitch model.
+
+The target is rough, purposeful EA FC Squad Battles play, with supported match entry, transitions and return. Prioritize synchronized human gameplay and controller recording early, after separate authorization and the Step 1 boundary, recording-format and timing checks. Train on human decisions and add human recovery demonstrations after the agent makes mistakes. Merely completing a match, imitating idle controls or achieving high detector accuracy is insufficient.
+
+## Two north stars
+
+1. **First:** `YOLO → rolling object observations → custom trained temporal policy → gamepad`. Structured observations make perception and decision failures separable, support a geometry baseline and produce an inspectable reference model.
+2. **True:** `recent gameplay frames → custom trained temporal visual policy → gamepad`. Gameplay YOLO, JEV and cached object features are absent at inference. Existing models may supervise training. The mode supervisor and input arbiter remain separate.
+
+Both use the same recording and gamepad contracts. Menu navigation and gameplay are separate producers; a mode supervisor gives exclusive `GAMEPLAY`, `MENU` or `NEITHER` authority, and a single arbiter validates and issues bounded gamepad states. Menu development runs alongside Steps 3–5; manual match entry remains available for gameplay research. Unsupported situations stop safely or require human handback.
+
+## Environment and data flow
+
+```text
+Xbox ⇄ local network ⇄ Greenlight on NVIDIA laptop
+                         ├─ frames + human gamepad → synchronized recordings
+                         ├─ mode supervisor → menu controller ─┐
+                         └─ frames → gameplay policy ───────────┤
+                                         sole arbiter → gamepad ┘
+recordings → Mac replay / offline labeling / training → evaluated policy
+```
+
+Frame access, physical-input logging, automated injection, downstream neutral behavior and laptop throughput are unverified. Greenlight integration may need instrumentation; desktop capture is not decoder output. Planned Mac replay will use simulated IO without constructing the live controller. Python remains the default unless profiling shows a material bottleneck. GPU, dependency and power details must be measured on the actual laptop.
+
+The initial objects are player, referee, ball, goal and identifying caret; team, controlled role, track and caret association are separate uncertain attributes. Unexpected or missed objects trigger review. Reuse existing detections and labels; evaluate SAM 3 segmentation, heavy-model identification on full-frame keyframes, and JEV or propagation for intermediate frames. Their capability, cost and latency are unknown. No large manual image-tagging campaign is planned. Minimap and calibrated pitch geometry are optional later aids, not early prerequisites. Model self-review is not ground truth.
+
+## Delivery route
+
+| Step | Result | Dependency and decision |
+|---|---|---|
+| 1 | Verify Greenlight boundaries; record and replay synchronized human demonstrations. | First development task after separate authorization is 1.1. |
+| 2 | Safe gamepad contract, mode ownership and half-time handoff. | Shared safety path before automated gameplay; menus develop independently. |
+| 3 | Evaluate resident existing detector, player-relative geometry and JEV; demonstrate acquisition. | If existing perception cannot support the experiment, pull only necessary Step 4 labeling forward. |
+| 4 | Audit sources, compare automated annotation routes and improve detection. | Adopt per class based on measured downstream value, with independent audits. |
+| 5 | Train temporal object policy with corrective demonstrations; qualify acquisition, carry, passing and connected purposeful play. | First north star; menus need not be complete. |
+| 6 | Integrate supported menus, set pieces and full matches; freeze reproducible baseline. | Match completion without meaningful football is insufficient. |
+| 7 | Train, optimize and compare direct visual policy; remove gameplay object dependencies. | True north star only after live skill and match qualification. |
+
+Human recordings continue throughout. Models train on causal observations and deployed-quality detection outputs, with match/session-separated evaluation. Temporal context is trailing history, not a future-frame batch. Repeated agent errors motivate targeted human recovery demonstrations to address distribution shift; model actions are not automatically ground truth.
+
+## Measures and open questions
+
+The target is gameplay **p95 under 100 ms from verified decoded-frame availability to actual gamepad-command issue**, including queues, inference, supervision and dispatch. Count missed required decisions and timeouts; report decision coverage and external network/display delay separately. If the decoder boundary cannot be measured, report the measurable boundary and leave the original claim unverified. [SPEC.md](SPEC.md) defines qualification and safety evidence.
+
+Useful outcomes include recovery, retention, passes to teammates, attack in the correct direction, defensive response, shooting opportunities and connected passages. Freeze proposed thresholds, denominators and sample counts before qualification; neither fixed counts nor offline prediction alone establish skill. Unsupported modes, uncertain object associations, stale frames, disconnects and transition races require explicit handling.
+
+Greenlight integration, human-display timing, SAM 3 and JEV capabilities, existing model transfer, laptop latency and authorized live evaluation are unverified. [EA's FC rules](https://help.ea.com/en/articles/ea-sports-fc/fc-rules/) prohibit in-game bots and automation; use an authorized environment for automated live qualification. NotebookLM access was unavailable during planning; consult the project workspace before significant data or model decisions as instructed in [AGENTS.md](AGENTS.md).
+
+<details>
+<summary>Historical tactical-vision proposal (superseded, retained for research)</summary>
+
+The sections below reflect earlier proposals, not the current roadmap, priorities, guarantees, or final architecture. Preserve them as historical research; current instructions above and in SPEC/DATA take precedence.
+
+# EA FC26 Computer Vision and Controller-Learning Project Plan (historical)
 
 ## 1. End Goal
 
@@ -932,3 +991,5 @@ This makes the system:
 * easier to train with limited data
 * better at combining datasets
 * more robust across camera views and game versions
+
+</details>
